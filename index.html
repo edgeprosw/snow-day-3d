@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Чому взимку день коротший?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 18px;
+      color: #e8f4ff;
+      background: radial-gradient(circle at top, #172554 0, #080f24 55%, #050914 100%);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(100%, 980px);
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 5vw, 3.2rem);
+      line-height: 1.08;
+    }
+
+    .subtitle {
+      max-width: 650px;
+      margin: 14px auto 0;
+      color: #bfdbfe;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      line-height: 1.5;
+    }
+
+    .stage {
+      position: relative;
+      margin-top: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 28px;
+      background: #07152f;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: min(56vh, 520px);
+      min-height: 340px;
+    }
+
+    .badge {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      background: rgba(8, 15, 36, 0.72);
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+    }
+
+    .hint {
+      position: absolute;
+      right: 16px;
+      bottom: 14px;
+      left: 16px;
+      margin: 0 auto;
+      color: #dbeafe;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      text-align: center;
+      text-shadow: 0 2px 12px #000;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .controls button {
+      padding: 12px 20px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 999px;
+      color: #e8f4ff;
+      background: rgba(30, 64, 175, 0.28);
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .controls button:hover {
+      transform: translateY(-2px);
+    }
+
+    .controls button:focus-visible {
+      outline: 3px solid #fbbf24;
+      outline-offset: 3px;
+    }
+
+    .controls button.active {
+      border-color: #fbbf24;
+      color: #1f2937;
+      background: #fbbf24;
+    }
+
+    .explain {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      border-radius: 22px;
+      background: rgba(30, 64, 175, 0.2);
+    }
+
+    .sun-icon {
+      flex: 0 0 auto;
+      font-size: 2.2rem;
+    }
+
+    .explain p {
+      margin: 0;
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      line-height: 1.5;
+    }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .facts div {
+      min-width: 170px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      text-align: center;
+    }
+
+    .facts strong,
+    .facts span {
+      display: block;
+    }
+
+    .facts strong {
+      color: #fde68a;
+      font-size: 1.05rem;
+    }
+
+    .facts span {
+      margin-top: 4px;
+      color: #bfdbfe;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      canvas {
+        min-height: 320px;
+      }
+
+      .hint {
+        font-size: 0.78rem;
+      }
+
+      .explain {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="eyebrow">Маленька 3D-подорож</p>
+      <h1>Чому взимку день коротший?</h1>
+      <p class="subtitle">Натисни «Зима» або «Літо» та подивись, як Сонце світить на Землю.</p>
+    </header>
+
+    <section class="stage" aria-label="Інтерактивна 3D-анімація Землі та Сонця">
+      <canvas id="scene" aria-label="Земля з нахиленою віссю та промені Сонця"></canvas>
+      <div class="badge" id="seasonBadge">Зима</div>
+      <p class="hint">Земля трохи нахилена. У зимову пору її північна частина менше освітлена Сонцем.</p>
+    </section>
+
+    <div class="controls" aria-label="Керування анімацією">
+      <button id="winter" class="active" type="button" aria-pressed="true">❄️ Зима</button>
+      <button id="summer" type="button" aria-pressed="false">☀️ Літо</button>
+      <button id="toggle" type="button" aria-pressed="false">⏸️ Пауза</button>
+    </div>
+
+    <section class="explain" aria-live="polite">
+      <div class="sun-icon" aria-hidden="true">☀️</div>
+      <p id="message">Взимку Сонце світить менше годин. Тому день коротший, а ніч довша.</p>
+    </section>
+
+    <section class="facts" aria-label="Тривалість дня та ночі">
+      <div>
+        <strong id="dayLength">8 годин світла</strong>
+        <span id="dayCaption">триває день узимку</span>
+      </div>
+      <div>
+        <strong id="nightLength">16 годин темряви</strong>
+        <span>триває ніч</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const winterButton = document.getElementById('winter');
+    const summerButton = document.getElementById('summer');
+    const toggleButton = document.getElementById('toggle');
+    const seasonBadge = document.getElementById('seasonBadge');
+    const message = document.getElementById('message');
+    const dayLength = document.getElementById('dayLength');
+    const dayCaption = document.getElementById('dayCaption');
+    const nightLength = document.getElementById('nightLength');
+
+    let width = 0;
+    let height = 0;
+    let season = 'winter';
+    let seasonMix = 0;
+    let playing = true;
+    let rotation = 0;
+    let lastTime = 0;
+
+    const stars = Array.from({ length: 70 }, (_, index) => ({
+      x: ((index * 73) % 101) / 101,
+      y: ((index * 47) % 97) / 97,
+      radius: 0.5 + ((index * 13) % 10) / 10,
+      phase: index * 0.7
+    }));
+
+    const continents = [
+      { lon: 0.2, lat: 0.35, sx: 0.32, sy: 0.22 },
+      { lon: 1.4, lat: -0.25, sx: 0.25, sy: 0.35 },
+      { lon: 2.8, lat: 0.1, sx: 0.38, sy: 0.18 },
+      { lon: 4.2, lat: -0.45, sx: 0.22, sy: 0.28 },
+      { lon: 5.4, lat: 0.45, sx: 0.28, sy: 0.2 }
+    ];
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function rotatePoint(point) {
+      const yaw = 0.28;
+      const pitch = -0.16;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      const x = point.x * cosY - point.z * sinY;
+      const z = point.x * sinY + point.z * cosY;
+      const cosX = Math.cos(pitch);
+      const sinX = Math.sin(pitch);
+      return {
+        x,
+        y: point.y * cosX - z * sinX,
+        z: point.y * sinX + z * cosX
+      };
+    }
+
+    function project(point) {
+      const rotated = rotatePoint(point);
+      const perspective = 8 / (8 - rotated.z);
+      const scale = Math.min(width, height) / 7.2;
+      return {
+        x: width * 0.6 + rotated.x * scale * perspective,
+        y: height * 0.52 - rotated.y * scale * perspective,
+        z: rotated.z,
+        scale: scale * perspective
+      };
+    }
+
+    function surfacePoint(lon, lat, radius = 1.27) {
+      return {
+        x: radius * Math.cos(lat) * Math.cos(lon),
+        y: radius * Math.sin(lat),
+        z: radius * Math.cos(lat) * Math.sin(lon)
+      };
+    }
+
+    function drawBackground(time) {
+      const gradient = ctx.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, '#07152f');
+      gradient.addColorStop(1, '#111b3f');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+
+      for (const star of stars) {
+        const alpha = 0.35 + 0.35 * Math.sin(time * 0.001 + star.phase);
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(star.x * width, star.y * height * 0.85, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSun(time) {
+      const point = project({ x: -4.2, y: 0.9, z: -0.2 });
+      const radius = 0.78 * point.scale;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
+      ctx.lineWidth = 3;
+      for (let index = 0; index < 12; index += 1) {
+        const angle = index * Math.PI / 6 + time * 0.0001;
+        ctx.beginPath();
+        ctx.moveTo(point.x + Math.cos(angle) * radius * 1.25, point.y + Math.sin(angle) * radius * 1.25);
+        ctx.lineTo(point.x + Math.cos(angle) * radius * 1.55, point.y + Math.sin(angle) * radius * 1.55);
+        ctx.stroke();
+      }
+
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 35;
+      const gradient = ctx.createRadialGradient(
+        point.x - radius * 0.25,
+        point.y - radius * 0.25,
+        radius * 0.1,
+        point.x,
+        point.y,
+        radius
+      );
+      gradient.addColorStop(0, '#fff7ae');
+      gradient.addColorStop(0.55, '#fbbf24');
+      gradient.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Сонце', point.x, point.y + radius + 30);
+      return point;
+    }
+
+    function drawRays() {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.38)';
+      ctx.lineWidth = 2;
+      for (let index = -2; index <= 2; index += 1) {
+        const start = project({ x: -3.35, y: 0.9 + index * 0.32, z: -0.2 });
+        const end = project({ x: -1.15, y: 0.2 + index * 0.32, z: 0 });
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawEarth() {
+      const center = project({ x: 0, y: 0, z: 0 });
+      const radius = 1.25 * center.scale;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const ocean = ctx.createRadialGradient(
+        center.x - radius * 0.45,
+        center.y - radius * 0.35,
+        radius * 0.1,
+        center.x,
+        center.y,
+        radius * 1.1
+      );
+      ocean.addColorStop(0, '#a5f3fc');
+      ocean.addColorStop(0.45, '#38bdf8');
+      ocean.addColorStop(1, '#075985');
+      ctx.fillStyle = ocean;
+      ctx.fillRect(center.x - radius, center.y - radius, radius * 2, radius * 2);
+
+      for (const continent of continents) {
+        const point = project(surfacePoint(continent.lon + rotation, continent.lat));
+        if (point.z > -0.15) {
+          ctx.fillStyle = 'rgba(74, 222, 128, 0.88)';
+          ctx.beginPath();
+          ctx.ellipse(
+            point.x,
+            point.y,
+            continent.sx * point.scale,
+            continent.sy * point.scale,
+            0,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+      }
+
+      const nightStart = center.x + radius * (-0.25 + 0.6 * seasonMix);
+      const night = ctx.createLinearGradient(
+        nightStart - radius * 0.25,
+        0,
+        nightStart + radius * 0.25,
+        0
+      );
+      night.addColorStop(0, 'rgba(3, 7, 28, 0)');
+      night.addColorStop(1, 'rgba(3, 7, 28, 0.78)');
+      ctx.fillStyle = night;
+      ctx.fillRect(nightStart - radius * 0.25, center.y - radius, radius * 2.2, radius * 2);
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const tilt = 0.55 - 1.1 * seasonMix;
+      const normal = Math.hypot(tilt, 1.25);
+      const axisLength = 1.75;
+      const axisX = tilt / normal * axisLength;
+      const axisY = 1.25 / normal * axisLength;
+      const north = project({ x: axisX, y: axisY, z: 0 });
+      const south = project({ x: -axisX, y: -axisY, z: 0 });
+
+      ctx.save();
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(south.x, south.y);
+      ctx.lineTo(north.x, north.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(north.x, north.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#93c5fd';
+      ctx.beginPath();
+      ctx.arc(south.x, south.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = '700 16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Земля', center.x, center.y + radius + 30);
+      ctx.font = '600 14px system-ui, sans-serif';
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillText('день', center.x - radius * 0.45, center.y + radius * 0.72);
+      ctx.fillStyle = '#c7d2fe';
+      ctx.fillText('ніч', center.x + radius * 0.55, center.y + radius * 0.72);
+    }
+
+    function frame(time) {
+      if (!lastTime) {
+        lastTime = time;
+      }
+      const delta = Math.min(time - lastTime, 50);
+      lastTime = time;
+      if (playing) {
+        rotation += delta * 0.00035;
+      }
+      const target = season === 'summer' ? 1 : 0;
+      seasonMix += (target - seasonMix) * 0.08;
+
+      ctx.clearRect(0, 0, width, height);
+      drawBackground(time);
+      drawSun(time);
+      drawRays();
+      drawEarth();
+      requestAnimationFrame(frame);
+    }
+
+    function setSeason(nextSeason) {
+      season = nextSeason;
+      const winter = season === 'winter';
+      winterButton.classList.toggle('active', winter);
+      summerButton.classList.toggle('active', !winter);
+      winterButton.setAttribute('aria-pressed', String(winter));
+      summerButton.setAttribute('aria-pressed', String(!winter));
+      seasonBadge.textContent = winter ? 'Зима' : 'Літо';
+      message.textContent = winter
+        ? 'Взимку Сонце світить менше годин. Тому день коротший, а ніч довша.'
+        : 'Влітку Сонце світить довше. Тому день довший, а ніч коротша.';
+      dayLength.textContent = winter ? '8 годин світла' : '16 годин світла';
+      dayCaption.textContent = winter ? 'триває день узимку' : 'триває день влітку';
+      nightLength.textContent = winter ? '16 годин темряви' : '8 годин темряви';
+    }
+
+    winterButton.addEventListener('click', () => setSeason('winter'));
+    summerButton.addEventListener('click', () => setSeason('summer'));
+    toggleButton.addEventListener('click', () => {
+      playing = !playing;
+      toggleButton.textContent = playing ? '⏸️ Пауза' : '▶️ Грати';
+      toggleButton.setAttribute('aria-pressed', String(!playing));
+    });
+
+    window.addEventListener('resize', resize);
+    resize();
+    setSeason('winter');
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
